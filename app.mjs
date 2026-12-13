@@ -54,7 +54,7 @@ function update() {
 }
 
 form.addEventListener("input", update);
-form.addEventListener("reset", () => { selected = "raid1"; queueMicrotask(update); });
+form.addEventListener("reset", () => { selected = "raid1"; requestAnimationFrame(update); });
 form.addEventListener("submit", event => {
   event.preventDefault();
   update();
