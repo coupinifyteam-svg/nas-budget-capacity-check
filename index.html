@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare the hardware cost and usable capacity of a one-drive NAS and a two-drive RAID 1 mirror. Work out what you can spend on the enclosure.">
-  <link rel="canonical" href="./">
+  <meta name="description" content="Estimate NAS costs with drives, accessories, shipping and sales tax. Compare one drive and RAID 1 by total price and cost per usable TB.">
+  <link rel="canonical" href="https://coupinify-nas-budget-capacity-check.readthedocs.io/en/latest/">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.mjs"></script>
   <title>NAS Budget &amp; Capacity Check | Coupinify</title>
@@ -24,57 +24,39 @@
   <main class="shell">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">NAS Budget &amp;<br class="title-break"> Capacity Check</h1>
-      <p>Set a hardware budget and see how much room you have for the enclosure, what the setup costs, and how much space you get.</p>
+      <p>Compare one drive with a two-drive RAID 1 mirror. See your total, cost per usable TB and how much you can spend on the enclosure.</p>
     </section>
 
     <section class="calculator" id="calculator" aria-label="NAS budget calculator">
       <form id="nas-form">
-        <h2>Your setup</h2>
-        <div class="fields">
-          <label for="budget">Hardware budget ($)
-            <input id="budget" name="budget" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="700" required>
-          </label>
-          <label for="enclosure">Enclosure price ($)
-            <input id="enclosure" name="enclosure" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="280" required>
-          </label>
-          <label for="drive-price">Price per drive ($)
-            <input id="drive-price" name="drive-price" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="200" required>
-          </label>
-          <label for="drive-capacity">Capacity per drive (TB)
-            <input id="drive-capacity" name="drive-capacity" type="number" inputmode="decimal" min="0.001" max="1000" step="0.001" value="4" required>
-          </label>
-        </div>
-        <fieldset>
-          <legend>Storage setup</legend>
-          <div class="choices">
-            <label><input type="radio" name="mode" value="basic"> One drive (Basic)</label>
-            <label><input type="radio" name="mode" value="raid1" checked> Two identical drives (RAID 1)</label>
-          </div>
-        </fieldset>
-        <button type="submit" disabled>Calculate</button>
-        <noscript><p>Enable JavaScript to calculate with your prices. The examples below are available without it.</p></noscript>
-      </form>
-
-      <div class="results" aria-labelledby="results-title">
-        <h2 id="results-title">Your estimate</h2>
-        <div aria-live="polite" aria-atomic="true">
-          <p class="metric-label">Hardware subtotal</p>
-          <p class="total" id="subtotal">$680.00</p>
-          <p class="budget-status" id="budget-status">Within budget by $20.00</p>
-          <dl>
-            <div><dt>Drive cost</dt><dd id="drive-cost">$400.00</dd></div>
-            <div><dt>Budget left for enclosure</dt><dd id="enclosure-budget">$300.00</dd></div>
-            <div><dt>Combined drive capacity</dt><dd id="raw-capacity">8 TB</dd></div>
-            <div><dt>Usable before overhead</dt><dd id="usable-capacity">4 TB (3.64 TiB)</dd></div>
-          </dl>
-          <p id="subtraction-note">Two identical drives mirror the same data.</p>
-        </div>
-      </div>
-    </section>
+<div class="line"><h2>Your setup</h2><button type="reset">Reset</button></div>
+<div class="fields">
+<label>Total budget ($)<input name="budget" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="700" required></label>
+<label>Enclosure ($)<input name="enclosure" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="280" required></label>
+<label>Price per drive ($)<input name="price" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="200" required></label>
+<label>TB per drive<input name="tb" type="number" inputmode="decimal" min="0.001" max="1000" step="0.001" value="4" required></label>
+<label>Shipping ($)<input name="ship" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="0" required></label>
+<label>Accessories ($)<input name="extras" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="0" required></label>
+<label>Sales tax (%)<input name="rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0" required></label>
+<small>Tax applies to hardware and accessories. Shipping is excluded.</small></div>
+<p class="help">Use the same enclosure for both options. RAID 1 needs two compatible bays and two identical drives.</p>
+<button type="submit" disabled>Compare costs ↓</button>
+<noscript>Enable JavaScript to compare your prices.</noscript></form>
+<div class="results" id="results" tabindex="-1">
+<div class="line"><h2>Estimated total</h2><span>USD</span></div>
+<div role="group" aria-label="Choose a setup for the breakdown" class="choices"><button data-mode="basic" aria-pressed="false">One drive<strong id="basic">$480.00</strong><span id="basic-unit">$120.00 / TB</span></button><button data-mode="raid1" aria-pressed="true">RAID 1 · 2 drives<strong id="raid1">$680.00</strong><span id="raid1-unit">$170.00 / TB</span></button></div>
+<div role="status" aria-live="polite"><p id="delta"></p><p id="status"></p></div>
+<div id="breakdown">
+<h3 id="focus"></h3>
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="costs"><span>Enclosure<b id="cost0"></b></span><span>Drives<b id="cost1"></b></span><span>Shipping + extras<b id="cost2"></b></span><span>Sales tax<b id="cost3"></b></span></div>
+<dl><div><dt>Usable before overhead</dt><dd id="metric0"></dd></div><div><dt>Combined capacity</dt><dd id="metric1"></dd></div><div><dt>Max enclosure price</dt><dd id="metric2"></dd></div></dl>
+</div>
+<a class="guide" href="https://coupinify.com/blog/diskless-nas-cost">Check NAS costs and drive compatibility ↗</a></div></section>
 
     <section class="copy-section" id="examples" aria-labelledby="examples-title">
       <h2 id="examples-title">Three budgets to compare</h2>
-      <p>These examples use illustrative prices in U.S. dollars. Add sales tax, delivery, and any accessories separately before you order.</p>
+      <p>These examples use illustrative prices in U.S. dollars. They assume no tax, shipping or extras. Enter your own costs above and check the final tax at checkout.</p>
       <div class="examples">
         <article>
           <h3>One 4 TB drive</h3>
@@ -89,12 +71,11 @@
           <p>Two $180 drives cost <strong>$360</strong>. With a $300 budget, the drives alone are $60 over. Revise the budget or price a different pair before choosing an enclosure.</p>
         </article>
       </div>
-      <p class="source-link"><a href="https://coupinify.com/blog/diskless-nas-cost">See the diskless NAS cost breakdown and drive compatibility checks</a></p>
-    </section>
+      </section>
 
     <section class="copy-section" id="use-the-code" aria-labelledby="code-title">
       <h2 id="code-title">Use the JavaScript estimator</h2>
-      <p>Call <code>estimateNas</code> with prices in whole cents and drive capacity in decimal TB. Use <code>basic</code> for one drive or <code>raid1</code> for two identical drives. The function returns costs in cents, raw and usable capacity in TB, and usable capacity in TiB.</p>
+      <p>Call <code>estimateNas</code> with prices in whole cents and drive capacity in decimal TB. Use <code>basic</code> for one drive or <code>raid1</code> for two identical drives. Optional inputs are <code>accessoryCents</code>, <code>shippingCents</code> and <code>taxBps</code> (800 means 8%). The function returns costs in cents, raw and usable capacity in TB, and usable capacity in TiB.</p>
       <pre><code>import { estimateNas } from "./nas-budget.mjs";
 
 const result = estimateNas({
@@ -105,13 +86,13 @@ const result = estimateNas({
   mode: "raid1",
 });
 
-console.log(result.subtotalCents); // 68000
+console.log(result.totalCents); // 68000
 console.log(result.enclosureBudgetCents); // 30000
 console.log(result.usableTB); // 4</code></pre>
       <details>
         <summary>How the numbers are calculated</summary>
-        <p>The hardware subtotal adds the enclosure and drive costs. The available enclosure budget is the hardware budget minus the cost of the drives, with a floor of $0. For a two-drive mirror, usable capacity equals the capacity of one drive before formatting and system overhead. To convert TB to TiB, multiply by 10<sup>12</sup> and divide by 2<sup>40</sup>.</p>
-        <p>Check the compatibility list for the exact NAS and drive model. Keep a recoverable backup separate from the NAS.</p>
+        <p>The hardware subtotal adds the enclosure and drive costs. Cost per usable TB divides the estimated total by usable decimal TB. The maximum enclosure price leaves room for drives, accessories, shipping and rounded tax. A shortfall means even a free enclosure would exceed your budget. For a two-drive mirror, usable capacity equals the capacity of one drive before formatting and system overhead. To convert TB to TiB, multiply by 10<sup>12</sup> and divide by 2<sup>40</sup>.</p>
+        <p>Check the compatibility list for the exact NAS and drive model. Mirroring protects against a single drive failure. Keep a separate backup for accidental deletion.</p>
       </details>
     </section>
   </main>

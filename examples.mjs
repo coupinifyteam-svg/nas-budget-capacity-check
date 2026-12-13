@@ -58,3 +58,21 @@ test("Invalid input is rejected", () => {
   assert.throws(() => estimateNas({ ...example, pricePerDriveCents: 10.1, mode: "basic" }), RangeError);
   assert.throws(() => estimateNas({ ...example, capacityPerDriveTB: 0, mode: "raid1" }), RangeError);
 });
+
+test("Tax on equipment and accessories, shipping excluded", () => {
+  const r = estimateNas({ ...example, mode: "raid1", accessoryCents: 2000, shippingCents: 1500, taxBps: 800 });
+  assert.equal(r.taxCents, 5600);
+  assert.equal(r.totalCents, 77100);
+  assert.equal(r.perTBCents, 19275);
+  assert.equal(r.headroomCents, -7100);
+  assert.equal(r.enclosureBudgetCents, 21426);
+});
+test("A free enclosure can still leave a shortfall", () => {
+  const r = estimateNas({...example, mode:"basic", budgetCents:20000, shippingCents:600});
+  assert.equal(r.minOverageCents,600);
+  assert.equal(r.enclosureBudgetCents,0);
+});
+test("Reject invalid rates and negative extras", () => {
+  for (const invalid of [{taxBps:10001},{accessoryCents:-1},{shippingCents:0.5}])
+    assert.throws(() => estimateNas({...example, mode:"raid1", ...invalid}), RangeError);
+});
