@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Estimate NAS costs with drives, accessories, shipping and sales tax. Compare one drive and RAID 1 by total price and cost per usable TB.">
   <link rel="canonical" href="https://coupinify-nas-budget-capacity-check.readthedocs.io/en/latest/">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.mjs"></script>
+  <link rel="stylesheet" href="styles.css?v=20261213">
+  <script type="module" src="app.mjs?v=20261213"></script>
   <title>NAS Budget &amp; Capacity Check | Coupinify</title>
 </head>
 <body>
@@ -76,7 +76,7 @@
     <section class="copy-section" id="use-the-code" aria-labelledby="code-title">
       <h2 id="code-title">Use the JavaScript estimator</h2>
       <p>Call <code>estimateNas</code> with prices in whole cents and drive capacity in decimal TB. Use <code>basic</code> for one drive or <code>raid1</code> for two identical drives. Optional inputs are <code>accessoryCents</code>, <code>shippingCents</code> and <code>taxBps</code> (800 means 8%). The function returns costs in cents, raw and usable capacity in TB, and usable capacity in TiB.</p>
-      <pre><code>import { estimateNas } from "./nas-budget.mjs";
+      <pre><code>import { estimateNas } from "./nas-budget.mjs?v=20261213";
 
 const result = estimateNas({
   budgetCents: 70000,

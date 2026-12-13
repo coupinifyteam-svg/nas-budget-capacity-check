@@ -1,4 +1,4 @@
-import { estimateNas } from "./nas-budget.mjs";
+import { estimateNas } from "./nas-budget.mjs?v=20261213";
 
 const form = document.querySelector("form");
 const fields = form.elements;
