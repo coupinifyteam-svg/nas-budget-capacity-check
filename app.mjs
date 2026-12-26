@@ -53,13 +53,51 @@ function update() {
   text("metric2", r.minOverageCents ? "Short " + money(r.minOverageCents) + " even at $0" : money(r.enclosureBudgetCents));
 }
 
+const results = el("results");
+const guide = results.querySelector(".guide");
+const breakdown = el("breakdown");
+const clearance = 96;
+const gap = 12;
+let compared = false;
+
+// Reserve the bottom of the screen for the Read the Docs flyout.
+function arrangeResults(reveal) {
+  if (breakdown.hidden) return;
+  const height = document.documentElement.clientHeight;
+  const moved = guide.nextElementSibling === breakdown;
+  const fullHeight = results.getBoundingClientRect().height - (moved ? gap : 0);
+  const compact = fullHeight + clearance > height;
+  if (compact !== moved) {
+    const focused = document.activeElement === guide;
+    results.insertBefore(guide, compact ? breakdown : null);
+    guide.style.marginBottom = compact ? gap + "px" : "";
+    if (focused) guide.focus({ preventScroll: true });
+  }
+  if (!reveal) return;
+  results.style.scrollMarginBottom = clearance + "px";
+  results.scrollIntoView({ block: compact ? "start" : "nearest" });
+  // In landscape even the summary and link may not fit above the flyout.
+  if (guide.getBoundingClientRect().bottom > height - clearance + 1) {
+    guide.style.scrollMarginBottom = clearance + "px";
+    guide.scrollIntoView({ block: "end" });
+  }
+}
+
+window.addEventListener("resize", () => {
+  if (!compared) return;
+  const box = results.getBoundingClientRect();
+  const visible = box.bottom > 0 && box.top < document.documentElement.clientHeight;
+  arrangeResults(visible && results.contains(document.activeElement));
+});
+
 form.addEventListener("input", update);
 form.addEventListener("reset", () => { selected = "raid1"; requestAnimationFrame(update); });
 form.addEventListener("submit", event => {
   event.preventDefault();
   update();
-  el("results").focus({ preventScroll: true });
-  el("results").scrollIntoView({block:"nearest"});
+  compared = true;
+  results.focus({ preventScroll: true });
+  arrangeResults(true);
 });
 for (const button of modes) button.onclick = () => { selected = button.dataset.mode; update(); };
 form.querySelector("[type=submit]").disabled = false;
