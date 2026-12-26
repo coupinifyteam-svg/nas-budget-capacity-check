@@ -74,6 +74,19 @@
       </div>
       </section>
 
+    <section class="copy-section" aria-labelledby="storage-growth-title">
+      <h2 id="storage-growth-title">Will 4 TB still be enough in a year?</h2>
+      <p>The $680 RAID 1 example fits a $700 budget. But will it hold your files?</p>
+      <p>Suppose you already have 3 TiB of files and add 64 GiB each month.</p>
+      <ul>
+        <li>New files in 12 months: 768 GiB (0.75 TiB).</li>
+        <li>Storage needed after one year: 3.75 TiB.</li>
+        <li>Two 4 TB drives in RAID 1: About 3.64 TiB before system and formatting overhead.</li>
+      </ul>
+      <p>You’d run out of space by month 11, even though the setup comes in $20 under budget.</p>
+      <p>Try a larger drive size in the calculator and update the price per drive. Allow extra space for backup versions and keep a separate copy of important files.</p>
+    </section>
+
     <section class="copy-section" id="use-the-code" aria-labelledby="code-title">
       <h2 id="code-title">Use the JavaScript estimator</h2>
       <p>Call <code>estimateNas</code> with prices in whole cents and drive capacity in decimal TB. Use <code>basic</code> for one drive or <code>raid1</code> for two identical drives. Optional inputs are <code>accessoryCents</code>, <code>shippingCents</code> and <code>taxBps</code> (800 means 8%). The function returns costs in cents, raw and usable capacity in TB, and usable capacity in TiB.</p>
